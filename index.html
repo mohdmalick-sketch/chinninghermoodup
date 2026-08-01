@@ -1,0 +1,340 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheer Up, Dilara! 💖🐾</title>
+    <style>
+        body {
+            background-color: #ffe6f2; 
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif; 
+            color: #5a3a4a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background emojis */
+        .bg-emojis {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.4;
+            animation: float 10s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 25px;
+            border: 4px dashed #ff99c2;
+            box-shadow: 0 10px 25px rgba(255, 153, 194, 0.4);
+            text-align: center;
+            margin-top: 40px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff4d94;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: #995c7a;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .question-block {
+            display: none; 
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #ff3385;
+            margin-bottom: 25px;
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button.option-btn {
+            padding: 15px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: bold;
+            border: 3px solid #ffb3d9;
+            background-color: #fff0f5;
+            color: #4a4a4a;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button.option-btn:hover {
+            background-color: #ffb3d9;
+            transform: translateY(-2px);
+        }
+
+        /* Next / Back button styles */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .back-btn { background-color: #b3b3b3; }
+        .back-btn:hover { background-color: #999999; }
+        
+        .next-btn { background-color: #ff4d94; }
+        .next-btn:hover { background-color: #e6005c; }
+        
+        .submit-btn { background-color: #25D366; width: 100%; font-size: 1.2rem; padding: 15px;}
+        .submit-btn:hover { background-color: #20b858; }
+        
+        .progress {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #ff99c2;
+            font-weight: bold;
+        }
+
+        /* Style for the results summary box */
+        .results-box {
+            text-align: left;
+            background: #fff0f5;
+            border: 3px solid #ffb3d9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            max-height: 350px;
+            overflow-y: auto;
+            color: #5a3a4a;
+        }
+
+        .results-box p {
+            margin: 0 0 10px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ff99c2;
+        }
+        .results-box p:last-child {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Elements -->
+    <div class="bg-emojis" id="bgEmojis"></div>
+
+    <div class="container" id="mainContainer">
+        
+        <h1>For My Beautiful Dilara 💖🥺</h1>
+        <p class="subtitle">I know you're not in the best mood, so I made this just to make you smile. 😽🐾</p>
+
+        <div id="quizForm">
+            <!-- Questions injected here by JavaScript -->
+        </div>
+
+        <!-- This screen shows after clicking submit -->
+        <div id="resultsScreen" style="display: none;">
+            <h1>I Love You! 💝😻</h1>
+            <p class="subtitle">Here is what you answered! Thank you for humoring me.</p>
+            
+            <!-- Box where her answers will be displayed -->
+            <div id="resultsSummary" class="results-box"></div>
+
+            <div id="whatsappLinkContainer"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Generate floating background cats and hearts
+        const emojis = ['😻', '😽', '😺', '😸', '🐾', '💖', '💝', '💕', '💗', '🎀', '🌸'];
+        const bgContainer = document.getElementById('bgEmojis');
+        for (let i = 0; i < 40; i++) {
+            let el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            el.style.animationDelay = (Math.random() * 10) + 's';
+            el.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+            bgContainer.appendChild(el);
+        }
+
+        // The 20 Questions
+        const questions = [
+            { q: "If you were a tiny kitten right now, what would you be doing? 🐾", opts: ["Sleeping", "Attacking my toes", "Demanding treats loudly", "Purring on my chest"] },
+            { q: "Who is officially the cuter one in this relationship? 😼", opts: ["Me (Dilara obviously)", "You", "We tie", "You, but only when you kiss"] },
+            { q: "If I could magically teleport a snack to you right now, what would it be? 🍫", opts: ["Chocolate", "Fries", "Ice cream", "Just your face"] },
+            { q: "What is your absolute favorite thing about us? 🥹", opts: ["How safe I feel", "Our stupid inside jokes", "The way we look at each other", "Everything"] },
+            { q: "If we were in a zombie apocalypse, what would be your survival role? 🧟‍♀️", opts: ["Cry Baby :) hehe", "The complainer", "The one who pets the zombie cat", "You are my, so you handle them"] },
+            { q: "How many kisses do you currently require to fix your mood? 😘", opts: ["10", "100", "a good ****", "Infinity"] },
+            { q: "When we finally build our dream home in Germany in 2030, what MUST we have? 🏡", opts: ["A huge cozy bed", "A secret Gaming room", "A massive bathtub", "A garden for kitties"] },
+            { q: "If you could legally commit one minor crime against me right now, what would it be? 😈", opts: ["Stealing all my sweaty t-shirts", "Biting my arm", "sitting on me", "Forcing me to watch your show"] },
+            { q: "What’s a small moment with me that you’ll never forget? 💞", opts: ["Our very first date", "A random late-night talk", "Every time you hold my hand", "That time when we laugh till we cry"] },
+            { q: "Which animal perfectly represents your current mood? 🦔", opts: ["A grumpy hedgehog", "A sleepy koala", "A spicy lil kitty", "A sad little puppy"] },
+            { q: "If I was a worm, would you still love me? 🪱", opts: ["Yes, I'd put you in my pocket", "No, that's gross", "I would step on you by accident", "I'd keep you in a cute little jar"] },
+            { q: "What is the most boop-able part of my face? 👃", opts: ["My nose", "My cheeks", "My forehead", "My lips"] },
+            { q: "Rate my cuddling skills out of 10. 🧸", opts: ["11/10", "100/10", "Needs more practice (jk)", "You're like a human heater"] },
+            { q: "If we could freeze time for one whole day, what would we do? ⏳", opts: ["Cuddle for 24 hours straight", "Travel somewhere beautiful", "Eat everything without getting full", "Just exist together peacefully"] },
+            { q: "What is my most annoying but cute habit? 😹", opts: ["Being too logic-brained", "Just annoying", "teasing me unendlessly", "Making terrible jokes"] },
+            { q: "Choose your current emergency cuddle position: 🫂", opts: ["Koala backpack", "The classic spoon", "Face to face squish", "Head on my chest"] },
+            { q: "Be honest, what percentage of my hoodies actually belong to you now? 🧥", opts: ["nothing, its so sad", "75%", "100%", "What hoodies? all of yours are always mine"] },
+            { q: "If our relationship had a theme song right now, what would the vibe be? 🎶", opts: ["A romantic movie soundtrack", "A chaotic cartoon theme", "A chill lo-fi beat", "A silly TikTok sound"] },
+            { q: "How much do you know I love you? 🌍", opts: ["More than words can say", "I am idiot and stupid, so IFDK", "like so much", "Enough to build a whole website for me"] },
+            { q: "Are you smiling even just a little bit yet? 🥺", opts: ["Maybe a tiny bit", "Yes", "Come here please 🥹", "I love you"] }
+        ];
+
+        let userAnswers = {};
+        const formContainer = document.getElementById('quizForm');
+
+        // Build HTML for all questions
+        questions.forEach((q, index) => {
+            const qNum = index + 1;
+            let optionsHtml = '';
+            q.opts.forEach(opt => {
+                optionsHtml += `<button class="option-btn" onclick="selectAnswer(${qNum}, this, '${opt.replace(/'/g, "\\'")}')">${opt}</button>`;
+            });
+
+            const block = document.createElement('div');
+            block.className = `question-block ${qNum === 1 ? 'active' : ''}`;
+            block.id = `q${qNum}`;
+            
+            // Adjust buttons for the first and last questions
+            let navHtml = '';
+            if (qNum === 1) {
+                navHtml = `<button class="nav-btn next-btn" onclick="nav(${qNum}, 1)">Next ➡️</button>`;
+            } else if (qNum === 20) {
+                navHtml = `
+                    <button class="nav-btn back-btn" onclick="nav(${qNum}, -1)">⬅️ Back</button>
+                    <button class="nav-btn submit-btn" onclick="finish()">Submit Answers! 💌</button>
+                `;
+            } else {
+                navHtml = `
+                    <button class="nav-btn back-btn" onclick="nav(${qNum}, -1)">⬅️ Back</button>
+                    <button class="nav-btn next-btn" onclick="nav(${qNum}, 1)">Next ➡️</button>
+                `;
+            }
+
+            block.innerHTML = `
+                <h2>Question ${qNum} of 20<br><br>${q.q}</h2>
+                <div class="grid-options">${optionsHtml}</div>
+                <div class="nav-buttons">${navHtml}</div>
+                <div class="progress">Progress: ${qNum} / 20 🐾</div>
+            `;
+            formContainer.appendChild(block);
+        });
+
+        // Handles color change when an option is clicked (NO auto-advance)
+        function selectAnswer(qNum, btn, text) {
+            userAnswers[`Question ${qNum}`] = text;
+            
+            const siblings = btn.parentElement.children;
+            for(let i=0; i<siblings.length; i++) {
+                siblings[i].style.backgroundColor = '#fff0f5';
+                siblings[i].style.color = '#4a4a4a';
+            }
+            btn.style.backgroundColor = '#ff4d94';
+            btn.style.color = 'white';
+        }
+
+        // Handles Next and Back buttons
+        function nav(currentQ, direction) {
+            document.getElementById(`q${currentQ}`).classList.remove('active');
+            document.getElementById(`q${currentQ + direction}`).classList.add('active');
+        }
+
+        // Generates the results screen and WhatsApp message
+        function finish() {
+            let whatsappText = "Hey! Here are the answers from my Cheer Up Quiz! 💖🐾\n\n";
+            let onScreenHtml = "";
+            
+            for (let i = 1; i <= 20; i++) {
+                let answer = userAnswers[`Question ${i}`] || "Skipped";
+                
+                // Add to WhatsApp message format
+                whatsappText += `*Q${i}:* ${answer}\n`;
+                
+                // Add to On-Screen Results format
+                onScreenHtml += `<p><strong>Q${i}:</strong> ${answer}</p>`;
+            }
+
+            const encodedText = encodeURIComponent(whatsappText); 
+            
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            
+            // Put the answers in the scrolling box
+            document.getElementById('resultsSummary').innerHTML = onScreenHtml;
+            
+            // Set up the WhatsApp button
+            document.getElementById('whatsappLinkContainer').innerHTML = `
+                <a href="https://wa.me/?text=${encodedText}" class="nav-btn submit-btn" style="display:inline-block; text-decoration:none;">
+                   Send Answers to Me via WhatsApp 📱
+                </a>
+            `;
+        }
+    </script>
+</body>
+</html>
+
+```
